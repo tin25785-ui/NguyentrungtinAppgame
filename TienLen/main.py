@@ -79,6 +79,8 @@ load_card_images()
 VIETNAMESE_FONTS = "segoeui,arial,tahoma,verdana"
 font = pygame.font.SysFont(VIETNAMESE_FONTS, 26, bold=True)
 small_font = pygame.font.SysFont(VIETNAMESE_FONTS, 20, bold=True)
+# Sử dụng Consolas, kích thước lớn hơn và không in đậm để số 5 và 6 khác biệt rõ rệt
+card_font = pygame.font.SysFont("consolas,monospace", 32, bold=False)
 title_font = pygame.font.SysFont(VIETNAMESE_FONTS, 32, bold=True)
 
 # =====================
@@ -551,6 +553,7 @@ while running:
                 color = (255, 0, 0) if card.is_red() else (0, 0, 0)
                 txt = small_font.render(card.id, True, color)
                 screen.blit(txt, (bx + 5, by + 20))
+
         else:
             pygame.draw.rect(screen, settings.BOT_CARD_BACK_COLOR, (bx, by, *settings.BOT_CARD_SIZE), border_radius=5)
             pygame.draw.rect(screen, settings.WHITE, (bx, by, *settings.BOT_CARD_SIZE), 1, border_radius=5)
@@ -584,6 +587,7 @@ while running:
                 color = (255, 0, 0) if card.is_red() else (0, 0, 0)
                 txt = small_font.render(card.id, True, color)
                 screen.blit(txt, (bx + 10, by + 10))
+
         else:
             pygame.draw.rect(screen, settings.BOT_CARD_BACK_COLOR, (bx, by, settings.BOT_CARD_SIZE[1], settings.BOT_CARD_SIZE[0]), border_radius=5)
             pygame.draw.rect(screen, settings.WHITE, (bx, by, settings.BOT_CARD_SIZE[1], settings.BOT_CARD_SIZE[0]), 1, border_radius=5)
@@ -617,6 +621,7 @@ while running:
                 color = (255, 0, 0) if card.is_red() else (0, 0, 0)
                 txt = small_font.render(card.id, True, color)
                 screen.blit(txt, (bx + 10, by + 10))
+
         else:
             pygame.draw.rect(screen, settings.BOT_CARD_BACK_COLOR, (bx, by, settings.BOT_CARD_SIZE[1], settings.BOT_CARD_SIZE[0]), border_radius=5)
             pygame.draw.rect(screen, settings.WHITE, (bx, by, settings.BOT_CARD_SIZE[1], settings.BOT_CARD_SIZE[0]), 1, border_radius=5)
@@ -643,9 +648,14 @@ while running:
                 screen.blit(card_images[card.id], (x_p, y_p))
             else:
                 pygame.draw.rect(screen, settings.WHITE, (x_p, y_p, *settings.CARD_SIZE), border_radius=5)
+                if card.value != '5': # Bỏ viền đen cho lá số 5
+                    pygame.draw.rect(screen, settings.BLACK, (x_p, y_p, *settings.CARD_SIZE), 1, border_radius=5)
                 color = (255, 0, 0) if card.is_red() else (0, 0, 0)
-                text_p = font.render(card, True, color)
-                screen.blit(text_p, (x_p + 10, y_p + 35))
+                # Vẽ số và chất tách biệt để rõ ràng (Số 5 sẽ không bị dính vào chất)
+                val_surf = card_font.render(card.value, True, color)
+                screen.blit(val_surf, (x_p + 5, y_p + 2))
+                suit_surf = font.render(card.suit, True, color)
+                screen.blit(suit_surf, (x_p + settings.CARD_SIZE[0]//2 - suit_surf.get_width()//2, y_p + settings.CARD_SIZE[1]//2 - suit_surf.get_height()//2))
 
     # Vẽ các lá bài đang bay (Hoạt ảnh)
     if card_anim.active:
@@ -805,13 +815,16 @@ while running:
                                             curr_size[0] + thickness*2, curr_size[1] + thickness*2)
                     pygame.draw.rect(screen, glow_color, glow_rect, width=1, border_radius=5 + thickness)
 
-            pygame.draw.rect(screen, rect_color, (draw_x, draw_y, *curr_size), border_radius=5)
-            pygame.draw.rect(screen, settings.BLACK, (draw_x, draw_y, *curr_size), 1, border_radius=5)
-            text_color = (150, 0, 0) if card.is_red() and has_selection and not is_selected else (255, 0, 0) if card.is_red() else (0, 0, 0)
-            text = font.render(card.id, True, text_color)
-            # Căn giữa chữ trong lá bài đã phóng to
-            text_rect = text.get_rect(center=(draw_x + curr_size[0]//2, draw_y + curr_size[1]//2))
-            screen.blit(text, text_rect)
+            pygame.draw.rect(screen, rect_color, (draw_x, draw_y, *curr_size), border_radius=5) # Nền trắng của lá bài
+            if card.value != '5': # Bỏ viền đen cho lá số 5
+                pygame.draw.rect(screen, settings.BLACK, (draw_x, draw_y, *curr_size), 1, border_radius=5)
+            text_color = (180, 0, 0) if card.is_red() else (0, 0, 0)
+            # Tách số và chất để hiển thị rõ ràng số 5/6
+            val_surf = card_font.render(card.value, True, text_color)
+            screen.blit(val_surf, (draw_x + 5, draw_y + 2))
+            suit_surf = font.render(card.suit, True, text_color)
+            suit_rect = suit_surf.get_rect(center=(draw_x + curr_size[0]//2, draw_y + curr_size[1]//2))
+            screen.blit(suit_surf, suit_rect)
 
     if game_state.game_over:
         winner_idx = game_state.winner_of_last_game

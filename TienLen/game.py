@@ -11,8 +11,8 @@ class GameState:
         self.small_font = small_font
         self.player_name = save.load_current_player_name()
         self.winner_of_last_game = None
-        self.reset_game(is_first=True)
         self.total_scores = [save.load_player_scores(self.player_name), 0, 0, 0] # [Player_Score, Bot1_Score, Bot2_Score, Bot3_Score]
+        self.reset_game(is_first=True)
 
     def change_player_name(self, new_name):
         """Đổi tên và tải lại điểm số tương ứng với tên đó."""
