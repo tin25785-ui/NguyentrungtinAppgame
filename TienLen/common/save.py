@@ -1,6 +1,6 @@
-import json
+﻿import json
 import os
-import rules
+from tienlen import rules
 
 SCORE_FILE = "scores.json"
 PLAYER_DATA_FILE = "player_data.json"
@@ -52,37 +52,49 @@ def save_current_player_name(name):
 
 def calculate_penalty(hand):
     """
-    Tính toán tổng điểm phạt dựa trên bài còn trên tay:
-    Heo đen = 1/2 cược (0.5), Heo đỏ = 1 cược, 
-    3 đôi thông = 20, Tứ quý = 10, 4 đôi thông = 30.
+    Tính toán tổng điểm phạt dựa trên bài còn trên tay chuẩn ZingPlay:
+    1 lá rác = 1 điểm. Cóng (13 lá) = phạt 26 điểm.
+    Heo đen = 1, Heo đỏ = 2.
+    3 đôi thông = 3, Tứ quý = 4, 4 đôi thông = 5.
     """
-    penalty = len(hand) # Mỗi lá bài còn lại tính là 1 điểm cơ bản
+    if len(hand) == 13:
+        penalty = 26 # Bị Cóng (chết ngợp)
+    else:
+        penalty = len(hand) # Mỗi lá rác là 1 điểm
+        
     values = [rules.get_card_value_only(c) for c in hand]
     value_counts = {v: values.count(v) for v in set(values)}
 
-    # Kiểm tra Tứ quý và Heo
+    # Phạt Heo
     for card in hand:
         if card.value == '2':
-            if card.suit in ['♠', '♣']: penalty += 5  # Heo đen (giả định cược cơ sở là 10)
-            else: penalty += 10 # Heo đỏ
+            if card.suit in ['♠', '♣']: penalty += 1  # Heo đen
+            else: penalty += 2 # Heo đỏ
     
+    # Phạt Tứ quý
     for v in value_counts:
         if value_counts[v] == 4:
-            penalty += 10 # Phạt Tứ quý
-
-    # Kiểm tra Đôi thông (Tìm các cặp liên tiếp)
+            penalty += 4 # Tứ quý
+            
+    # Kiểm tra Đôi thông
     unique_vals = sorted(value_counts.keys(), key=lambda v: rules.VALUES.index(v))
     pair_vals = [v for v in unique_vals if value_counts[v] >= 2 and v != '2']
     
-    if len(pair_vals) >= 3:
-        # Kiểm tra 4 đôi thông trước
+    has_4_doi_thong = False
+    
+    if len(pair_vals) >= 4:
         for i in range(len(pair_vals) - 3):
             idx = [rules.VALUES.index(v) for v in pair_vals[i:i+4]]
             if idx == list(range(idx[0], idx[0] + 4)):
-                return penalty + 30
-        # Kiểm tra 3 đôi thông
+                penalty += 5 # 4 đôi thông
+                has_4_doi_thong = True
+                break
+                
+    if not has_4_doi_thong and len(pair_vals) >= 3:
         for i in range(len(pair_vals) - 2):
             idx = [rules.VALUES.index(v) for v in pair_vals[i:i+3]]
             if idx == list(range(idx[0], idx[0] + 3)):
-                return penalty + 20
+                penalty += 3 # 3 đôi thông
+                break
+
     return penalty

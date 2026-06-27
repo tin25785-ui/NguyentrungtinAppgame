@@ -1,4 +1,4 @@
-class Card:
+﻿class Card:
     def __init__(self, value, suit):
         self.value = value  # '3', '10', 'J', 'A'...
         self.suit = suit    # '♠', '♣', '♦', '♥'

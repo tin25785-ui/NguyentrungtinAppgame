@@ -1,475 +1,71 @@
-<<<<<<< HEAD
-# 🚀 Tên Dự Án Của Bạn
+# 🎰 HOÀNG GIA CASINO - TỔNG HỢP GAME BÀI ĐỈNH CAO 🃏
 
-[![Status](https://img.shields.io/badge/status-active-success.svg)]()
-[![GitHub Issues](https://img.shields.io/github/issues/username/repo-name.svg)](https://github.com/username/repo-name/issues)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-
-Một câu mô tả ngắn gọn và súc tích về dự án của bạn (Ví dụ: Công cụ hỗ trợ quản lý công việc bằng AI).
+Chào mừng bạn đến với **Hoàng Gia Casino** - Vũ trụ game bài dân gian Việt Nam được xây dựng hoàn toàn bằng **Python & Pygame**. Dự án này được tạo ra với mục tiêu mang lại trải nghiệm Casino sang trọng, mượt mà và thông minh nhất ngay trên máy tính của bạn!
 
 ---
 
-## 📌 Mục lục
-- [Giới thiệu](#-giới-thiệu)
-- [Tính năng chính](#-tính-năng-chính)
-- [Công nghệ sử dụng](#-công-nghệ-sử-dụng)
-- [Cài đặt](#-cài-đặt)
-- [Cách sử dụng](#-cách-sử-dụng)
-- [Ảnh chụp màn hình](#-ảnh-chụp-màn-hình)
-- [Đóng góp](#-đóng-góp)
-- [Giấy phép](#-giấy-phép)
-- [Liên hệ](#-liên-hệ)
+## 🌟 CÁC DỰ ÁN TRONG TỔNG HỢP NÀY
+
+### 1. TIẾN LÊN MIỀN NAM ♠️♥️♣️♦️
+Tựa game bài quốc dân được tái hiện với phong cách eSports chuyên nghiệp.
+* **Luật chơi chuẩn chỉ**: Chặt heo, tới trắng, sảnh rồng, 3/4 đôi thông, tứ quý chặt heo...
+* **AI Bot Thông minh (2 Độ khó)**: 
+  * **Dễ**: Đánh bài cơ bản, thân thiện với người mới.
+  * **Khó**: Biết gài hàng, giữ Heo, bắt tẩy và ra bài cực kỳ chiến thuật.
+* **Hệ thống phạt điểm/cóp tiền**: Tính toán tiền phạt chặt Heo, thối Heo, Cóng (chết ngợp) chuẩn ZingPlay.
+* **Chế độ chơi đa dạng**: Hỗ trợ chơi 4 người (Truyền thống) hoặc Solo 1vs1 (Hồi hộp, chớp nhoáng).
+
+### 2. XÌ DÁCH CASINO 🃏
+Không khí sòng bài Las Vegas ngập tràn trong từng ván bài Xì Dách.
+* **Luật chơi khắt khe & Hấp dẫn**: Rút bài (Hit), Dằn bài (Stand), tự động nhận diện Quắc, Ngũ Linh, Xì Dách, Xì Bàng.
+* **Dealer (Nhà Cái) Tự động**: Biết tính toán xác suất để quyết định rút thêm hay dằn bài ở mốc 15-16 điểm.
+* **UI/UX Sang trọng**: Sảnh chờ hoàng gia với biển hiệu Neon lấp lánh, hiệu ứng hạt bụi vàng (Particle System) rơi quanh logo.
+* **Hiệu ứng làm tối bài**: Người chơi nào đã "chốt" (Dằn bài hoặc Quắc) sẽ được phủ một lớp bóng đen mờ để dễ dàng quan sát tiến trình ván đấu.
 
 ---
 
-## 📖 Giới thiệu
-Nêu chi tiết hơn về dự án ở đây. Tại sao bạn làm dự án này? Nó giải quyết vấn đề gì?
-> Ví dụ: Dự án này được tạo ra để giúp các lập trình viên tối ưu hóa quy trình viết code hàng ngày...
+## ✨ CÁC TÍNH NĂNG NỔI BẬT CHUNG
 
-## ✨ Tính năng chính
-- ✅ **Tính năng 1**: Mô tả ngắn gọn.
-- ✅ **Tính năng 2**: Mô tả ngắn gọn.
-- ✅ **Tính năng 3**: Hỗ trợ đa nền tảng.
-- ⚡ **Hiệu năng**: Tốc độ xử lý cực nhanh.
+🎨 **Giao diện & Đồ họa (UI/UX)**
+* **Hệ thống Animation Mượt mà**: Lá bài bay từ bộ bài (Deck) chia đến từng người chơi, lật bài, ném Emote (cà chua, hoa hồng).
+* **Bảng Vàng (Leaderboard)**: Lưu trữ và xếp hạng tự động số tiền ($) của bạn cùng các Bot qua từng ván đấu.
+* **Hồ sơ Cá nhân**: Tự do đổi tên người chơi, lưu trữ tự động vào file `player_data.json` và `scores.json`.
 
-## 🛠 Công nghệ sử dụng
-Dự án được xây dựng bằng các công nghệ hiện đại:
-- [React.js](https://reactjs.org/) - Thư viện giao diện.
-- [Node.js](https://nodejs.org/) - Môi trường thực thi JavaScript.
-- [MongoDB](https://www.mongodb.com/) - Cơ sở dữ liệu.
-- [Tailwind CSS](https://tailwindcss.com/) - Framework CSS.
-
-## ⚙️ Cài đặt
-
-Để chạy dự án này ở môi trường local, hãy làm theo các bước sau:
-
-1. **Clone dự án:**
-   ```bash
-   git clone https://github.com/username/repo-name.git
-   ```
-
-2. **Di chuyển vào thư mục dự án:**
-   ```bash
-   cd repo-name
-   ```
-
-3. **Cài đặt các thư viện cần thiết:**
-   ```bash
-   npm install
-   ```# 🃏 Game Tiến Lên Offline
-
-[![Status](https://img.shields.io/badge/status-active-success.svg)]()
-[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)]()
-[![Pygame](https://img.shields.io/badge/Pygame-2.x-green.svg)]()
-
-Game Tiến Lên được xây dựng bằng Python và Pygame, hỗ trợ chơi với máy (AI), giao diện trực quan và hiệu ứng sinh động.
+🎵 **Âm thanh (Sound Effects)**
+* Hệ thống âm thanh chia bài sột soạt, tiếng nhạc nền Casino nhẹ nhàng.
+* Tự động phát âm thanh khi Thắng (Win), Thua (Lose) hoặc khi tương tác với các nút bấm.
+* Có thể bật/tắt toàn bộ âm thanh chỉ với một cú click chuột.
 
 ---
 
-## 📌 Mục lục
+## 🚀 HƯỚNG DẪN CÀI ĐẶT & CHƠI GAME
 
-* Giới thiệu
-* Tính năng chính
-* Công nghệ sử dụng
-* Cài đặt
-* Cách sử dụng
-* Cấu trúc dự án
-* Đóng góp
-* Giấy phép
-* Liên hệ
+**1. Yêu cầu hệ thống:**
+* Cài đặt **Python 3.x**
+* Cài đặt thư viện **Pygame**:
+  ```bash
+  pip install pygame
+  ```
 
----
-
-## 📖 Giới thiệu
-
-Đây là dự án game Tiến Lên được phát triển nhằm mục đích học tập và thực hành lập trình Python.
-
-Người chơi có thể tham gia ván bài Tiến Lên với các đối thủ AI. Dự án áp dụng lập trình hướng đối tượng (OOP), quản lý dữ liệu trò chơi, xử lý luật chơi và xây dựng giao diện bằng Pygame.
-
----
-
-## ✨ Tính năng chính
-
-* ✅ Chơi Tiến Lên Offline.
-* ✅ Hỗ trợ nhiều người chơi AI.
-* ✅ Chia bài tự động.
-* ✅ Kiểm tra luật đánh bài.
-* ✅ Hiển thị giao diện trực quan bằng Pygame.
-* ✅ Hiệu ứng chuyển động của lá bài.
-* ✅ Lưu và tải dữ liệu trò chơi.
-
----
-
-## 🛠 Công nghệ sử dụng
-
-* Python 3.x
-* Pygame
-* OOP (Object Oriented Programming)
-
----
-
-## ⚙️ Cài đặt
-
-### Clone dự án
-
-```bash
-git clone https://github.com/tin25785-ui/Lamapp.git
-```
-
-### Di chuyển vào thư mục
-
-```bash
-cd Lamapp/TienLen
-```
-
-### Cài đặt thư viện
-
-```bash
-pip install pygame
-```
-
-### Chạy game
-
+**2. Khởi động Game:**
+Mở Terminal/Command Prompt tại thư mục gốc của dự án và chạy file `main.py`:
 ```bash
 python main.py
 ```
 
----
-
-## 🚀 Cách sử dụng
-
-1. Khởi động game.
-2. Bắt đầu ván chơi mới.
-3. Chọn các lá bài muốn đánh.
-4. Tuân theo luật Tiến Lên.
-5. Người hết bài trước sẽ chiến thắng.
+**3. Điều hướng:**
+* Sau khi chạy `main.py`, bạn sẽ được đưa vào **Sảnh Chính**.
+* Tại đây, bạn có thể chọn tựa game mình muốn chơi: **Tiến Lên** hoặc **Xì Dách**.
 
 ---
 
-## 📂 Cấu trúc dự án
-
-```text
-TienLen/
-├── main.py
-├── game.py
-├── player.py
-├── ai.py
-├── card.py
-├── deck.py
-├── rules.py
-├── ui.py
-├── animation.py
-├── save.py
-├── settings.py
-└── assets/
-```
+## 🛠️ CẤU TRÚC THƯ MỤC
+* `main.py`: Sảnh trung tâm, nơi liên kết tất cả các minigame.
+* `tienlen/`: Chứa toàn bộ source code của game Tiến Lên Miền Nam.
+* `xidach/`: Chứa toàn bộ source code của game Xì Dách.
+* `common/`: Bộ thư viện dùng chung cho mọi game (Animation, UI Buttons, Render bài, Save/Load dữ liệu, System Rules).
+* `assets/`: Nơi lưu trữ hình ảnh (Lá bài, Avatar, Background) và âm thanh.
+* `scores.json` / `player_data.json`: File cơ sở dữ liệu lưu tên và tiền của người chơi.
 
 ---
-
-## 🤝 Đóng góp
-
-Mọi đóng góp đều được chào đón.
-
-1. Fork dự án.
-2. Tạo branch mới.
-3. Commit thay đổi.
-4. Push lên GitHub.
-5. Tạo Pull Request.
-
----
-
-## 📄 Giấy phép
-
-Dự án được phát triển phục vụ mục đích học tập và nghiên cứu.
-
----
-
-## 📞 Liên hệ
-
-**Nguyễn Trung Tín**
-
-GitHub: https://github.com/tin25785-ui
-
-Email: [your_email@example.com](mailto:your_email@example.com)
-
----
-
-⭐ Nếu thấy dự án hữu ích, hãy cho mình một Star trên GitHub nhé!
-
-
-4. **Chạy ứng dụng:**
-   ```bash
-   npm start
-   ```
-
-## 🚀 Cách sử dụng
-Giải thích cách dùng cơ bản bằng code ví dụ hoặc hình ảnh:
-
-```javascript
-import { tool } from 'my-project';
-
-const result = tool.start();
-console.log(result);
-```
-
-## 📸 Ảnh chụp màn hình
-| Trang chủ | Bảng điều khiển |
-| :---: | :---: |
-| ![Home](https://via.placeholder.com/400x200) | ![Dashboard](https://via.placeholder.com/400x200) |
-
-## 🤝 Đóng góp
-Chúng mình luôn hoan nghênh mọi sự đóng góp!
-1. Fork dự án.
-2. Tạo branch mới (`git checkout -b feature/AmazingFeature`).
-3. Commit thay đổi (`git commit -m 'Add some AmazingFeature'`).
-4. Push lên branch (`git push origin feature/AmazingFeature`).
-5. Mở một Pull Request.
-
-## 📄 Giấy phép
-Phân phối dưới giấy phép MIT. Xem `LICENSE` để biết thêm thông tin.
-
-## 📞 Liên hệ
-- **Tên của bạn** - [@your_facebook](https://facebook.com/...)
-- **Email:** example@email.com
-- **Link Dự án:** [https://github.com/username/repo-name](https://github.com/username/repo-name)
-
----
-⭐ Đừng quên tặng mình 1 sao nếu bạn thấy dự án này hữu ích nhé!
-=======
-# 🚀 Tên Dự Án Của Bạn
-
-[![Status](https://img.shields.io/badge/status-active-success.svg)]()
-[![GitHub Issues](https://img.shields.io/github/issues/username/repo-name.svg)](https://github.com/username/repo-name/issues)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-
-Một câu mô tả ngắn gọn và súc tích về dự án của bạn (Ví dụ: Công cụ hỗ trợ quản lý công việc bằng AI).
-
----
-
-## 📌 Mục lục
-- [Giới thiệu](#-giới-thiệu)
-- [Tính năng chính](#-tính-năng-chính)
-- [Công nghệ sử dụng](#-công-nghệ-sử-dụng)
-- [Cài đặt](#-cài-đặt)
-- [Cách sử dụng](#-cách-sử-dụng)
-- [Ảnh chụp màn hình](#-ảnh-chụp-màn-hình)
-- [Đóng góp](#-đóng-góp)
-- [Giấy phép](#-giấy-phép)
-- [Liên hệ](#-liên-hệ)
-
----
-
-## 📖 Giới thiệu
-Nêu chi tiết hơn về dự án ở đây. Tại sao bạn làm dự án này? Nó giải quyết vấn đề gì?
-> Ví dụ: Dự án này được tạo ra để giúp các lập trình viên tối ưu hóa quy trình viết code hàng ngày...
-
-## ✨ Tính năng chính
-- ✅ **Tính năng 1**: Mô tả ngắn gọn.
-- ✅ **Tính năng 2**: Mô tả ngắn gọn.
-- ✅ **Tính năng 3**: Hỗ trợ đa nền tảng.
-- ⚡ **Hiệu năng**: Tốc độ xử lý cực nhanh.
-
-## 🛠 Công nghệ sử dụng
-Dự án được xây dựng bằng các công nghệ hiện đại:
-- [React.js](https://reactjs.org/) - Thư viện giao diện.
-- [Node.js](https://nodejs.org/) - Môi trường thực thi JavaScript.
-- [MongoDB](https://www.mongodb.com/) - Cơ sở dữ liệu.
-- [Tailwind CSS](https://tailwindcss.com/) - Framework CSS.
-
-## ⚙️ Cài đặt
-
-Để chạy dự án này ở môi trường local, hãy làm theo các bước sau:
-
-1. **Clone dự án:**
-   ```bash
-   git clone https://github.com/username/repo-name.git
-   ```
-
-2. **Di chuyển vào thư mục dự án:**
-   ```bash
-   cd repo-name
-   ```
-
-3. **Cài đặt các thư viện cần thiết:**
-   ```bash
-   npm install
-   ```# 🃏 Game Tiến Lên Offline
-
-[![Status](https://img.shields.io/badge/status-active-success.svg)]()
-[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)]()
-[![Pygame](https://img.shields.io/badge/Pygame-2.x-green.svg)]()
-
-Game Tiến Lên được xây dựng bằng Python và Pygame, hỗ trợ chơi với máy (AI), giao diện trực quan và hiệu ứng sinh động.
-
----
-
-## 📌 Mục lục
-
-* Giới thiệu
-* Tính năng chính
-* Công nghệ sử dụng
-* Cài đặt
-* Cách sử dụng
-* Cấu trúc dự án
-* Đóng góp
-* Giấy phép
-* Liên hệ
-
----
-
-## 📖 Giới thiệu
-
-Đây là dự án game Tiến Lên được phát triển nhằm mục đích học tập và thực hành lập trình Python.
-
-Người chơi có thể tham gia ván bài Tiến Lên với các đối thủ AI. Dự án áp dụng lập trình hướng đối tượng (OOP), quản lý dữ liệu trò chơi, xử lý luật chơi và xây dựng giao diện bằng Pygame.
-
----
-
-## ✨ Tính năng chính
-
-* ✅ Chơi Tiến Lên Offline.
-* ✅ Hỗ trợ nhiều người chơi AI.
-* ✅ Chia bài tự động.
-* ✅ Kiểm tra luật đánh bài.
-* ✅ Hiển thị giao diện trực quan bằng Pygame.
-* ✅ Hiệu ứng chuyển động của lá bài.
-* ✅ Lưu và tải dữ liệu trò chơi.
-
----
-
-## 🛠 Công nghệ sử dụng
-
-* Python 3.x
-* Pygame
-* OOP (Object Oriented Programming)
-
----
-
-## ⚙️ Cài đặt
-
-### Clone dự án
-
-```bash
-git clone https://github.com/tin25785-ui/Lamapp.git
-```
-
-### Di chuyển vào thư mục
-
-```bash
-cd Lamapp/TienLen
-```
-
-### Cài đặt thư viện
-
-```bash
-pip install pygame
-```
-
-### Chạy game
-
-```bash
-python main.py
-```
-
----
-
-## 🚀 Cách sử dụng
-
-1. Khởi động game.
-2. Bắt đầu ván chơi mới.
-3. Chọn các lá bài muốn đánh.
-4. Tuân theo luật Tiến Lên.
-5. Người hết bài trước sẽ chiến thắng.
-
----
-
-## 📂 Cấu trúc dự án
-
-```text
-TienLen/
-├── main.py
-├── game.py
-├── player.py
-├── ai.py
-├── card.py
-├── deck.py
-├── rules.py
-├── ui.py
-├── animation.py
-├── save.py
-├── settings.py
-└── assets/
-```
-
----
-
-## 🤝 Đóng góp
-
-Mọi đóng góp đều được chào đón.
-
-1. Fork dự án.
-2. Tạo branch mới.
-3. Commit thay đổi.
-4. Push lên GitHub.
-5. Tạo Pull Request.
-
----
-
-## 📄 Giấy phép
-
-Dự án được phát triển phục vụ mục đích học tập và nghiên cứu.
-
----
-
-## 📞 Liên hệ
-
-**Nguyễn Trung Tín**
-
-GitHub: https://github.com/tin25785-ui
-
-Email: [your_email@example.com](mailto:your_email@example.com)
-
----
-
-⭐ Nếu thấy dự án hữu ích, hãy cho mình một Star trên GitHub nhé!
-
-
-4. **Chạy ứng dụng:**
-   ```bash
-   npm start
-   ```
-
-## 🚀 Cách sử dụng
-Giải thích cách dùng cơ bản bằng code ví dụ hoặc hình ảnh:
-
-```javascript
-import { tool } from 'my-project';
-
-const result = tool.start();
-console.log(result);
-```
-
-## 📸 Ảnh chụp màn hình
-| Trang chủ | Bảng điều khiển |
-| :---: | :---: |
-| ![Home](https://via.placeholder.com/400x200) | ![Dashboard](https://via.placeholder.com/400x200) |
-
-## 🤝 Đóng góp
-Chúng mình luôn hoan nghênh mọi sự đóng góp!
-1. Fork dự án.
-2. Tạo branch mới (`git checkout -b feature/AmazingFeature`).
-3. Commit thay đổi (`git commit -m 'Add some AmazingFeature'`).
-4. Push lên branch (`git push origin feature/AmazingFeature`).
-5. Mở một Pull Request.
-
-## 📄 Giấy phép
-Phân phối dưới giấy phép MIT. Xem `LICENSE` để biết thêm thông tin.
-
-## 📞 Liên hệ
-- **Tên của bạn** - [@your_facebook](https://facebook.com/...)
-- **Email:** example@email.com
-- **Link Dự án:** [https://github.com/username/repo-name](https://github.com/username/repo-name)
-
----
-⭐ Đừng quên tặng mình 1 sao nếu bạn thấy dự án này hữu ích nhé!
->>>>>>> 1acc2be (Cập nhật project)
+*Dự án được hoàn thiện bằng sự nhiệt huyết và niềm đam mê với các tựa game bài truyền thống! Chúc các bạn chơi game vui vẻ!* 🎊

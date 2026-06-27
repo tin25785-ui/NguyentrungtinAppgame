@@ -1,4 +1,6 @@
-import rules
+﻿from tienlen import rules
+import random
+from common import settings
 
 def get_bot_move(hand, played_cards, last_player_index, bot_index, is_first_move=False):
     """
@@ -9,7 +11,7 @@ def get_bot_move(hand, played_cards, last_player_index, bot_index, is_first_move
     hand = rules.sort_cards(hand)
     
     is_starting_new_round = not played_cards or last_player_index == bot_index or last_player_index == -1
-    target_combo_info = (None, None)
+    target_combo_info = (None, None, 0)
     if not is_starting_new_round:
         target_combo_info = rules.get_combination_info(played_cards)
 
@@ -81,7 +83,13 @@ def get_bot_move(hand, played_cards, last_player_index, bot_index, is_first_move
         for i in range(len(hand) - length + 1):
             potential_straight_cards = hand[i : i + length]
             combo_info = rules.get_combination_info(potential_straight_cards)
+            
+            # Kiểm tra nếu là Sảnh. Nếu ván bài đang đánh là Sảnh, độ dài sảnh chọn phải bằng độ dài sảnh trên bàn
             if combo_info[0] == rules.STRAIGHT:
+                if not is_starting_new_round and target_combo_info[0] == rules.STRAIGHT:
+                    if combo_info[2] != target_combo_info[2]:
+                        continue
+                        
                 if (is_starting_new_round or rules.compare_combinations(combo_info, target_combo_info)) and \
                    (not is_first_move or any(c.id == "3♠" for c in potential_straight_cards)):
                     possible_moves.append((potential_straight_cards, combo_info))
@@ -90,5 +98,8 @@ def get_bot_move(hand, played_cards, last_player_index, bot_index, is_first_move
     possible_moves.sort(key=lambda x: (x[1][0], x[1][1]))
 
     if possible_moves:
-        return possible_moves[0][0]
+        if settings.BOT_DIFFICULTY == "EASY":
+            return random.choice(possible_moves)[0]
+        else:
+            return possible_moves[0][0]
     return None

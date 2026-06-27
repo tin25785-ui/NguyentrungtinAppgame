@@ -1,9 +1,9 @@
-import pygame
-import deck
-import rules
-import ai
-import settings
-import save
+﻿import pygame
+from common import deck
+from tienlen import rules
+from tienlen import ai
+from common import settings
+from common import save
 
 class GameState:
     def __init__(self, font, small_font):
@@ -11,7 +11,7 @@ class GameState:
         self.small_font = small_font
         self.player_name = save.load_current_player_name()
         self.winner_of_last_game = None
-        self.total_scores = [save.load_player_scores(self.player_name), 0, 0, 0] # [Player_Score, Bot1_Score, Bot2_Score, Bot3_Score]
+        self.total_scores = [save.load_player_scores(self.player_name)] + [0] * (settings.NUM_PLAYERS - 1)
         self.reset_game(is_first=True)
 
     def change_player_name(self, new_name):
@@ -19,18 +19,18 @@ class GameState:
         self.player_name = new_name
         save.save_current_player_name(new_name)
         self.player_name = save.load_current_player_name() # Ensure player_name is loaded from file after saving
-        self.total_scores = [save.load_player_scores(self.player_name), 0, 0, 0] # Reset bot scores for new player
+        self.total_scores = [save.load_player_scores(self.player_name)] + [0] * (settings.NUM_PLAYERS - 1)
 
     def reset_game(self, is_first=True):
         self.full_deck = deck.create_deck()
         deck.shuffle_deck(self.full_deck)
         raw_hands = deck.deal_hands(self.full_deck)
-        self.player_hands = [rules.sort_cards(hand) for hand in raw_hands]
+        self.player_hands = [rules.sort_cards(hand) for hand in raw_hands[:settings.NUM_PLAYERS]]
 
         self.is_first_game = is_first
         self.game_over = False
         self.is_first_move = True
-        self.passed_players = [False, False, False, False]
+        self.passed_players = [False] * settings.NUM_PLAYERS
 
         # Nếu không phải ván đầu và đã có người thắng trước đó, người đó được đi trước
         if not is_first and self.winner_of_last_game is not None:
@@ -43,17 +43,23 @@ class GameState:
         self.selected_cards = []
         self.played_cards = []
         self.last_player_index = -1
+        
+        # Cập nhật lại mảng điểm số nếu số người chơi thay đổi
+        if len(self.total_scores) != settings.NUM_PLAYERS:
+            self.total_scores = [save.load_player_scores(self.player_name)] + [0] * (settings.NUM_PLAYERS - 1)
         self.game_message = "Đến lượt của bạn!" if self.current_turn == 0 else f"Đến lượt của Bot {self.current_turn}!"
         
         self.special_combo_message = None
         self.special_combo_timer = 0
         self.bot_timer = pygame.time.get_ticks()
+        self.turn_start_time = pygame.time.get_ticks()
 
         # Kiểm tra tới trắng ngay sau khi chia bài
         for i, hand in enumerate(self.player_hands):
             win_type = rules.check_instant_win(hand, self.is_first_game)
             if win_type:
                 self.special_combo_message = win_type
+                self.special_combo_timer = pygame.time.get_ticks()
                 self.game_message = f"Người chơi {i} thắng trắng!"
                 self.update_final_scores(i) # Ghi nhận người thắng để ván sau đi trước
 
@@ -62,8 +68,8 @@ class GameState:
         
         # Tìm người chơi tiếp theo chưa bỏ lượt
         count = 0
-        while count < 4:
-            self.current_turn = (self.current_turn - 1) % 4
+        while count < settings.NUM_PLAYERS:
+            self.current_turn = (self.current_turn - 1) % settings.NUM_PLAYERS
             if not self.passed_players[self.current_turn] and len(self.player_hands[self.current_turn]) > 0:
                 break
             count += 1
@@ -74,11 +80,12 @@ class GameState:
             if len(active_players) == 1:
                 self.current_turn = active_players[0]
             self.played_cards = []
-            self.passed_players = [False, False, False, False]
+            self.passed_players = [False] * settings.NUM_PLAYERS
             self.last_player_index = -1
 
         # Reset timer mỗi khi chuyển lượt
         self.bot_timer = pygame.time.get_ticks()
+        self.turn_start_time = pygame.time.get_ticks()
 
     def handle_first_move_logic(self):
         """Xác định ai có 3 bích để đi trước nếu là ván đầu"""
@@ -88,6 +95,7 @@ class GameState:
                     if self.current_turn != i:
                         self.current_turn = i
                         self.bot_timer = pygame.time.get_ticks()
+                        self.turn_start_time = pygame.time.get_ticks()
                         self.game_message = "Bạn có 3 bích, hãy đánh trước!" if i == 0 else f"Bot {i} có 3 bích, hãy đánh trước!"
 
     def bot_play(self, start_anim_callback):

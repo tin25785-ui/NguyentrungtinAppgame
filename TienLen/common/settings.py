@@ -1,6 +1,10 @@
-# Kích thước màn hình
+﻿# Kích thước màn hình
 WIDTH = 1280
 HEIGHT = 720
+
+# Chế độ chơi
+NUM_PLAYERS = 4
+BOT_DIFFICULTY = "HARD"
 
 # Cấu hình thời gian (ms)
 FPS = 60

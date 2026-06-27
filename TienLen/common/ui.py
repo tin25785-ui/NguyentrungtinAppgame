@@ -1,5 +1,5 @@
-import pygame
-import settings
+﻿import pygame
+from common import settings
 
 class Button:
     def __init__(self, x, y, width, height, text, color, font, border_radius=12):

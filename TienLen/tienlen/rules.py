@@ -1,4 +1,4 @@
-import deck
+﻿from common import deck
 
 # Các loại bộ bài
 SINGLE = 1
@@ -41,13 +41,13 @@ def get_combination_info(cards_list):
     Trả về (type, main_rank_value) hoặc (None, None) nếu không hợp lệ.
     """
     if not cards_list:
-        return None, None
+        return None, None, 0
 
     sorted_cards = sort_cards(cards_list)
     num_cards = len(sorted_cards)
 
     if num_cards == 1:
-        return SINGLE, get_card_rank(sorted_cards[0])
+        return SINGLE, get_card_rank(sorted_cards[0]), num_cards
 
     value_counts = {}
     for card in sorted_cards:
@@ -58,11 +58,11 @@ def get_combination_info(cards_list):
 
     if len(unique_values) == 1:
         if num_cards == 2 and value_counts[unique_values[0]] == 2:
-            return PAIR, get_card_rank(sorted_cards[-1])
+            return PAIR, get_card_rank(sorted_cards[-1]), num_cards
         if num_cards == 3 and value_counts[unique_values[0]] == 3:
-            return TRIPLE, get_card_rank(sorted_cards[-1])
+            return TRIPLE, get_card_rank(sorted_cards[-1]), num_cards
         if num_cards == 4 and value_counts[unique_values[0]] == 4:
-            return FOUR_OF_A_KIND, get_card_rank(sorted_cards[-1])
+            return FOUR_OF_A_KIND, get_card_rank(sorted_cards[-1]), num_cards
 
     if num_cards >= 3 and len(unique_values) == num_cards:
         is_straight = True
@@ -74,7 +74,7 @@ def get_combination_info(cards_list):
                 is_straight = False
                 break
         if is_straight:
-            return STRAIGHT, get_card_rank(sorted_cards[-1])
+            return STRAIGHT, get_card_rank(sorted_cards[-1]), num_cards
 
     if num_cards == 6 and len(unique_values) == 3:
         is_3_pair_straight = True
@@ -89,7 +89,7 @@ def get_combination_info(cards_list):
                     is_3_pair_straight = False
                     break
         if is_3_pair_straight:
-            return THREE_PAIR_STRAIGHT, get_card_rank(sorted_cards[-1])
+            return THREE_PAIR_STRAIGHT, get_card_rank(sorted_cards[-1]), num_cards
 
     if num_cards == 8 and len(unique_values) == 4:
         is_4_pair_straight = True
@@ -104,7 +104,7 @@ def get_combination_info(cards_list):
                     is_4_pair_straight = False
                     break
         if is_4_pair_straight:
-            return FOUR_PAIR_STRAIGHT, get_card_rank(sorted_cards[-1])
+            return FOUR_PAIR_STRAIGHT, get_card_rank(sorted_cards[-1]), num_cards
 
     if num_cards == 10 and len(unique_values) == 5:
         is_5_pair_straight = True
@@ -119,21 +119,23 @@ def get_combination_info(cards_list):
                     is_5_pair_straight = False
                     break
         if is_5_pair_straight:
-            return FIVE_PAIR_STRAIGHT, get_card_rank(sorted_cards[-1])
+            return FIVE_PAIR_STRAIGHT, get_card_rank(sorted_cards[-1]), num_cards
 
-    return None, None
+    return None, None, 0
 
 def compare_combinations(combo1_info, combo2_info):
     """
     So sánh hai bộ bài. Trả về True nếu combo1 thắng combo2.
     """
-    type1, rank1 = combo1_info
-    type2, rank2 = combo2_info
+    type1, rank1, len1 = combo1_info
+    type2, rank2, len2 = combo2_info
 
     if type1 is None or type2 is None:
         return False
 
     if type1 == type2:
+        if type1 == STRAIGHT and len1 != len2:
+            return False
         return rank1 > rank2
 
     # Kiểm tra heo
@@ -171,7 +173,7 @@ def is_valid_move(selected, last_played, is_first_move=False):
         return False
 
     selected_info = get_combination_info(selected)
-    selected_type, _ = selected_info
+    selected_type, _, _ = selected_info
 
     if selected_type is None:
         return False
@@ -180,7 +182,7 @@ def is_valid_move(selected, last_played, is_first_move=False):
         return True
 
     last_played_info = get_combination_info(last_played)
-    last_played_type, _ = last_played_info
+    last_played_type, _, _ = last_played_info
 
     if last_played_type is None:
         return True
@@ -242,7 +244,7 @@ def check_instant_win(hand, is_first_game=False):
         # Tứ quý 3
         if value_counts.get('3') == 4: return "TỨ QUÝ 3 (TỚI TRẮNG)"
         # 3 đôi thông có 3 bích (đã sort nên check 3 lá đầu)
-        combo_type, _ = get_combination_info(sorted_hand[:6])
+        combo_type, _, _ = get_combination_info(sorted_hand[:6])
         if combo_type == THREE_PAIR_STRAIGHT and "3♠" in sorted_hand[:6]:
             return "3 ĐÔI THÔNG CÓ 3♠ (TỚI TRẮNG)"
             
