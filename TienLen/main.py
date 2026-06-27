@@ -105,9 +105,9 @@ player_target_positions = [
 
 play_button = ui.Button(40, 440, 150, 50, "ĐÁNH", settings.GREEN, font)
 skip_button = ui.Button(1090, 440, 150, 50, "BỎ LƯỢT", settings.RED, font)
-continue_button = ui.Button(WIDTH // 2 - 75, HEIGHT // 2 + 95, 150, 50, "CHƠI TIẾP", settings.GREEN, font)
-start_button = ui.Button(WIDTH // 2 - 100, HEIGHT // 2 + 50, 200, 60, "BẮT ĐẦU", settings.GREEN, title_font)
-exit_button = ui.Button(WIDTH - 160, 20, 140, 50, "THOÁT", settings.RED, font)
+continue_button = ui.Button(WIDTH // 2 - 90, HEIGHT // 2 + 95, 180, 55, "CHƠI TIẾP", settings.GREEN, font)
+start_button = ui.Button(WIDTH // 2 - 100, HEIGHT // 2 + 50, 220, 60, "BẮT ĐẦU", settings.GREEN, title_font)
+exit_button = ui.Button(WIDTH - 190, 20, 170, 50, "THOÁT GAME", settings.RED, font)
 confirm_yes_button = ui.Button(WIDTH // 2 - 110, HEIGHT // 2 + 20, 100, 50, "CÓ", settings.GREEN, font)
 confirm_no_button = ui.Button(WIDTH // 2 + 10, HEIGHT // 2 + 20, 100, 50, "KHÔNG", settings.RED, font)
 show_exit_confirmation = False
@@ -172,6 +172,7 @@ while running:
         start_button.color = tuple(min(255, int(c + (255 - c) * 0.4 * pulse)) for c in settings.GREEN)
         
         start_button.update(mouse_pos)
+        exit_button.update(mouse_pos)
         # Vẽ ảnh nền lung linh của bạn
         screen.blit(start_background, (0, 0))
         
@@ -259,6 +260,11 @@ while running:
         start_button.rect.centerx = WIDTH // 2
         start_button.rect.y = input_rect.y + 80
         start_button.draw(screen)
+
+        # Vẽ nút THOÁT trên sảnh chờ
+        exit_button.rect.x = WIDTH - 190
+        exit_button.rect.y = 20
+        exit_button.draw(screen)
         
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -286,6 +292,9 @@ while running:
                     input_name = game_state.player_name # Đồng bộ lại ô nhập liệu
                     current_screen = SCREEN_GAME
                     deal_anim.start(center_pos, player_target_positions)
+
+                if exit_button.handle_click(event.pos):
+                    running = False
 
             if input_active:
                 if event.type == pygame.TEXTEDITING:
@@ -525,7 +534,7 @@ while running:
     # Hiển thị điểm số hiện tại của người chơi
     ui.draw_text(screen, f"Điểm: {game_state.total_scores[0]}", small_font, settings.WHITE, (20, 100))
 
-    # Vẽ nút THOÁT ở góc trên bên phải
+    # Vẽ nút THOÁT GAME ở góc trên bên phải
     exit_button.draw(screen)
 
     # Nếu đang chia bài, vẽ hiệu ứng và tạm dừng vẽ các lá bài trên tay
@@ -911,7 +920,7 @@ while running:
         pygame.draw.rect(screen, settings.WHITE, dialog_rect, 2, border_radius=15)
 
         # Vẽ nội dung câu hỏi
-        ui.draw_text(screen, "Bạn có chắc muốn thoát?", font, settings.WHITE, (WIDTH // 2, HEIGHT // 2 - 40), center=True)
+        ui.draw_text(screen, "Bạn có chắc muốn thoát game?", font, settings.WHITE, (WIDTH // 2, HEIGHT // 2 - 40), center=True)
         
         # Hiệu ứng nhấp nháy cho nút CÓ và KHÔNG
         pulse = (math.sin(pygame.time.get_ticks() * 0.008) + 1) / 2
