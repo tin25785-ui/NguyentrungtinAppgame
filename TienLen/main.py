@@ -47,7 +47,7 @@ except:
     click_sound = None
 
 class Button:
-    def __init__(self, x, y, w, h, text, subtext, color, text_color, is_disabled=False):
+    def __init__(self, x, y, w, h, text, subtext, color, text_color, is_disabled=False, font=None):
         self.rect = pygame.Rect(x, y, w, h)
         self.text = text
         self.subtext = subtext
@@ -56,6 +56,7 @@ class Button:
         self.is_disabled = is_disabled
         self.hovered = False
         self.scale = 1.0
+        self.font = font if font else button_font
 
     def draw(self, surface):
         # Hover animation
@@ -84,7 +85,7 @@ class Button:
         pygame.draw.rect(surface, border_color, current_rect, 4, border_radius=20)
         
         # Text
-        txt_surf = button_font.render(self.text, True, self.text_color)
+        txt_surf = self.font.render(self.text, True, self.text_color)
         txt_rect = txt_surf.get_rect(center=(current_rect.centerx, current_rect.centery - (15 if self.subtext else 0)))
         surface.blit(txt_surf, txt_rect)
         
@@ -117,6 +118,7 @@ def main():
     # 2 Nút bấm (Tách riêng subtext để không bị tràn chữ)
     btn_tienlen = Button(WIDTH//2 - 400, HEIGHT//2, 350, 120, "TIẾN LÊN MIỀN NAM", "Truyền thống", (46, 204, 113), (255,255,255))
     btn_xidach = Button(WIDTH//2 + 50, HEIGHT//2, 350, 120, "XÌ DÁCH", "Đỉnh Cao Đỏ Đen", (231, 76, 60), (255,255,255), is_disabled=False)
+    btn_exit = Button(WIDTH - 150, 30, 120, 45, "X THOÁT", "", (180, 50, 50), (255, 255, 255), font=small_font)
 
     clock = pygame.time.Clock()
     running = True
@@ -128,15 +130,18 @@ def main():
         mouse_pos = pygame.mouse.get_pos()
         btn_tienlen.update(mouse_pos)
         btn_xidach.update(mouse_pos)
+        btn_exit.update(mouse_pos)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                if btn_tienlen.handle_click(event.pos):
+                if btn_exit.handle_click(event.pos):
+                    running = False
+                elif btn_tienlen.handle_click(event.pos):
                     pygame.quit()
                     # Chạy Tiến Lên
-                    subprocess.call([sys.executable, os.path.join("tienlen", "main_tienlen.py")])
+                    subprocess.call([sys.executable, os.path.join("tienlen", "main_tienlen.py"), "--from-lobby"])
                     
                     # Khôi phục lại Game Hub sau khi chơi xong
                     pygame.init()
@@ -154,7 +159,7 @@ def main():
                     
                 elif btn_xidach.handle_click(event.pos):
                     pygame.quit()
-                    subprocess.call([sys.executable, os.path.join("xidach", "main_xidach.py")])
+                    subprocess.call([sys.executable, os.path.join("xidach", "main_xidach.py"), "--from-lobby"])
                     pygame.init()
                     pygame.mixer.init()
                     screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -203,6 +208,7 @@ def main():
 
         btn_tienlen.draw(screen)
         btn_xidach.draw(screen)
+        btn_exit.draw(screen)
 
         pygame.display.flip()
         clock.tick(60)

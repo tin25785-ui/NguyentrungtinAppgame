@@ -1241,6 +1241,7 @@ while running:
         # Vẽ nút "Chơi lại"
         pulse = (math.sin(pygame.time.get_ticks() * 0.008) + 1) / 2
         continue_button.color = tuple(min(255, int(c + (255 - c) * 0.4 * pulse)) for c in settings.GREEN)
+        continue_button.rect.y = board_rect.bottom + 15
         continue_button.update(mouse_pos)
         continue_button.draw(screen)
 
@@ -1326,3 +1327,10 @@ while running:
     clock.tick(settings.FPS)
 
 pygame.quit()
+
+if "--from-lobby" not in sys.argv:
+    import subprocess
+    import os
+    main_py_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "main.py")
+    subprocess.Popen([sys.executable, main_py_path], cwd=os.path.dirname(main_py_path))
+sys.exit()

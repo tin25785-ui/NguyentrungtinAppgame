@@ -19,7 +19,8 @@ class GameState:
         self.player_name = save.load_current_player_name()
         
         # Tiền vàng (Chip)
-        self.gold = [save.load_player_scores(self.player_name)] + [10000] * 3 
+        n = settings.NUM_PLAYERS
+        self.gold = [save.load_player_scores(self.player_name)] + [10000] * (n - 1)
         
         self.reset_game()
 
@@ -27,10 +28,13 @@ class GameState:
         self.deck = deck.create_deck()
         deck.random.shuffle(self.deck)
         
-        # 4 Người chơi: 0 (Player), 1 (Bot 1), 2 (Bot 2), 3 (Dealer - Nhà cái)
-        self.hands = [[], [], [], []]
+        n = settings.NUM_PLAYERS
+        while len(self.gold) < n:
+            self.gold.append(10000)
+            
+        self.hands = [[] for _ in range(n)]
         self.animating_cards = [] # Các lá bài đang bay
-        self.statuses = ['playing'] * 4 
+        self.statuses = ['playing'] * n 
         self.current_turn = 0
         self.phase = PHASE_DEAL
         
@@ -48,21 +52,27 @@ class GameState:
         self.deal_timer = pygame.time.get_ticks()
         self.cards_dealt = 0
         self.deck = deck.shuffle_deck(deck.create_deck())
-        self.hands = [[], [], [], []]
+        
+        n = settings.NUM_PLAYERS
+        while len(self.gold) < n:
+            self.gold.append(10000)
+            
+        self.hands = [[] for _ in range(n)]
         self.animating_cards = []
-        self.statuses = ['playing'] * 4 
-        self.checked_players = [False, False, False] # Trạng thái bị xét bài
+        self.statuses = ['playing'] * n 
+        self.checked_players = [False] * (n - 1) # Trạng thái bị xét bài
         self.instant_wins = []
         self.messages = []
 
     def update_deal(self):
-        """Hàm cập nhật logic chia bài (mỗi người 2 lá, tổng 8 lá)"""
+        """Hàm cập nhật logic chia bài (mỗi người 2 lá)"""
         if self.phase != PHASE_DEAL: return
         
         now = pygame.time.get_ticks()
+        n = settings.NUM_PLAYERS
         if now - self.deal_timer > 500: # Khoảng cách giữa các lá bài bay
-            if self.cards_dealt < 8:
-                player_idx = self.cards_dealt % 4
+            if self.cards_dealt < n * 2:
+                player_idx = self.cards_dealt % n
                 card = self.deck.pop()
                 self.animating_cards.append({
                     'card': card,
@@ -76,18 +86,29 @@ class GameState:
             else:
                 if not self.animating_cards: # Chờ bài bay xong
                     self.check_instant_wins()
-                    self.phase = PHASE_PLAYER_TURNS
-                    self.current_turn = 0
+                    if self.phase == PHASE_DEAL:
+                        self.phase = PHASE_PLAYER_TURNS
+                        self.current_turn = 0
         return False
 
     def check_instant_wins(self):
         """Kiểm tra Xì bàng, Xì dách đầu game"""
-        for i in range(4):
+        n = settings.NUM_PLAYERS
+        dealer_idx = n - 1
+        
+        # Determine if the dealer has Blackjack
+        dealer_type, dealer_score = rules.get_hand_type(self.hands[dealer_idx])
+        dealer_blackjack = dealer_type in [rules.XI_BANG, rules.XI_DACH]
+        
+        for i in range(n):
             h_type, _ = rules.get_hand_type(self.hands[i])
             if h_type in [rules.XI_BANG, rules.XI_DACH]:
                 self.statuses[i] = 'blackjack'
                 self.instant_wins.append(i)
                 self.add_message(i, rules.get_hand_name(h_type, 21), (255, 215, 0))
+                
+        if dealer_blackjack:
+            self.check_all_remaining()
 
     def update_animations(self):
         """Cập nhật các lá bài đang bay, nếu bay xong thì đưa vào tay"""
@@ -124,14 +145,15 @@ class GameState:
 
     def next_turn(self):
         self.current_turn += 1
+        n = settings.NUM_PLAYERS
         
         # Bỏ qua những người đã có Xì bàng/Xì dách hoặc đã Quắc
-        while self.current_turn < 3 and self.statuses[self.current_turn] != 'playing':
+        while self.current_turn < n - 1 and self.statuses[self.current_turn] != 'playing':
             self.current_turn += 1
             
-        if self.current_turn >= 3:
+        if self.current_turn >= n - 1:
             self.phase = PHASE_DEALER_TURN
-            self.current_turn = 3 # Turn của nhà cái
+            self.current_turn = n - 1 # Turn của nhà cái
 
     def run_bot_turn(self, bot_idx):
         """Logic AI đơn giản cho Bot con"""
@@ -155,7 +177,9 @@ class GameState:
     def run_dealer_turn(self):
         """Logic của Dealer (Nhà cái)"""
         import random
-        h_type, score = rules.get_hand_type(self.hands[3])
+        n = settings.NUM_PLAYERS
+        dealer_idx = n - 1
+        h_type, score = rules.get_hand_type(self.hands[dealer_idx])
         
         # Nếu đã Quắc hoặc Ngũ Linh, Xì Bàng, Xì Dách -> Xét tất cả những người chưa xét
         if h_type in [rules.XI_BANG, rules.XI_DACH, rules.NGU_LINH, rules.QUAC]:
@@ -163,21 +187,21 @@ class GameState:
             return True
             
         # Kiểm tra xem còn ai chưa xét không
-        unchecked = [i for i in range(3) if not self.checked_players[i] and i not in self.instant_wins]
+        unchecked = [i for i in range(n - 1) if not self.checked_players[i] and i not in self.instant_wins]
         if not unchecked:
             self.phase = PHASE_GAME_OVER
             return True
             
         # Nếu điểm <= 16 -> Bắt buộc phải rút
         if score <= 16:
-            self.hit(3)
+            self.hit(dealer_idx)
             return False
             
         # Nếu điểm >= 17 và < 21
         # Quyết định: 1. Xét 1 người ngẫu nhiên, hoặc 2. Rút thêm bài (nếu điểm 17, 18, 19)
         # Để kịch tính, nếu điểm < 19, nhà cái có 30% tỷ lệ liều lĩnh rút thêm trước khi xét tiếp!
         if score < 19 and random.random() < 0.3:
-            self.hit(3)
+            self.hit(dealer_idx)
             return False
             
         # Quyết định Xét bài 1 người ngẫu nhiên
@@ -187,23 +211,27 @@ class GameState:
         
     def check_player(self, i, d_score, d_type):
         """Nhà cái xét bài 1 người chơi cụ thể"""
+        n = settings.NUM_PLAYERS
+        dealer_idx = n - 1
         self.checked_players[i] = True
-        result = rules.compare_hands(self.hands[i], self.hands[3])
+        result = rules.compare_hands(self.hands[i], self.hands[dealer_idx])
         if result == 1:
             self.gold[i] += self.bet_amount
-            self.gold[3] -= self.bet_amount
+            self.gold[dealer_idx] -= self.bet_amount
             self.add_message(i, f"+{self.bet_amount}", (46, 204, 113))
         elif result == -1:
             self.gold[i] -= self.bet_amount
-            self.gold[3] += self.bet_amount
+            self.gold[dealer_idx] += self.bet_amount
             self.add_message(i, f"-{self.bet_amount}", (231, 76, 60))
         else:
             self.add_message(i, "Hòa", (200, 200, 200))
             
     def check_all_remaining(self):
         """Xét tất cả những người còn lại (khi nhà cái Quắc hoặc quyết định ngửa bài)"""
-        h_type, score = rules.get_hand_type(self.hands[3])
-        for i in range(3):
+        n = settings.NUM_PLAYERS
+        dealer_idx = n - 1
+        h_type, score = rules.get_hand_type(self.hands[dealer_idx])
+        for i in range(n - 1):
             if not self.checked_players[i] and i not in self.instant_wins:
                 self.check_player(i, score, h_type)
         self.phase = PHASE_GAME_OVER

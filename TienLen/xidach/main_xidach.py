@@ -41,9 +41,8 @@ try:
     av_p = pygame.image.load("assets/avatar_player.png").convert_alpha()
     av_b = pygame.image.load("assets/avatar_bot.png").convert_alpha()
     avatars[0] = pygame.transform.smoothscale(av_p, (100, 100))
-    avatars[1] = pygame.transform.smoothscale(av_b, (100, 100))
-    avatars[2] = pygame.transform.smoothscale(av_b, (100, 100))
-    avatars[3] = pygame.transform.smoothscale(av_b, (100, 100)) # Dealer
+    for i in range(1, 10):
+        avatars[i] = pygame.transform.smoothscale(av_b, (100, 100))
 except:
     pass
 
@@ -91,12 +90,24 @@ except:
     win_sound = lose_sound = None
 
 # Vị trí người chơi (Center X, Center Y của vùng chứa)
-positions = {
-    0: (WIDTH // 2, HEIGHT - 150), # Player
-    1: (150, HEIGHT // 2),         # Bot 1 (Trái)
-    2: (WIDTH - 150, HEIGHT // 2), # Bot 2 (Phải)
-    3: (WIDTH // 2, 120)           # Dealer (Trên)
-}
+def get_positions(num_players):
+    pos = {}
+    pos[0] = (WIDTH // 2, HEIGHT - 150)
+    pos[num_players - 1] = (WIDTH // 2, 120) # Dealer
+    
+    if num_players == 8:
+        pos[1] = (150, HEIGHT - 200) # Bottom Left
+        pos[2] = (150, HEIGHT // 2 - 50) # Middle Left
+        pos[3] = (300, 200) # Top Left
+        pos[4] = (WIDTH - 300, 200) # Top Right
+        pos[5] = (WIDTH - 150, HEIGHT // 2 - 50) # Middle Right
+        pos[6] = (WIDTH - 150, HEIGHT - 200) # Bottom Right
+    elif num_players == 4:
+        pos[1] = (150, HEIGHT // 2)
+        pos[2] = (WIDTH - 150, HEIGHT // 2)
+    elif num_players == 2:
+        pass
+    return pos
 
 game_state = game.GameState(font, small_font)
 
@@ -120,9 +131,10 @@ input_rect = pygame.Rect(0, 0, 0, 0)
 sound_enabled = True
 sound_button = ui.Button(20, HEIGHT - 70, 50, 50, "🔊", (50, 50, 50), font)
 
-mode_4_button = ui.Button(0, 0, 160, 40, "4 NGƯỜI", settings.GREEN, small_font)
-mode_2_button = ui.Button(0, 0, 160, 40, "2 NGƯỜI", settings.GRAY, small_font)
-bot_diff_button = ui.Button(0, 0, 340, 40, "BOT: DỄ", settings.GRAY, small_font)
+mode_8_button = ui.Button(0, 0, 110, 40, "8 NGƯỜI", settings.GREEN, small_font)
+mode_4_button = ui.Button(0, 0, 110, 40, "4 NGƯỜI", settings.GREEN, small_font)
+mode_2_button = ui.Button(0, 0, 110, 40, "2 NGƯỜI", settings.GRAY, small_font)
+bot_diff_button = ui.Button(0, 0, 350, 40, "BOT: DỄ", settings.GRAY, small_font)
 
 particle_system = animation.ParticleSystem()
 
@@ -169,28 +181,35 @@ def draw_player_box(idx, x, y):
     box_h = 60
     box_color = (100, 0, 100) # Tím sòng bài
     
+    n = settings.NUM_PLAYERS
+    
     # Tính tọa độ box
-    if idx == 1: # Avatar bên trái
-        box_x, box_y = x - 30, y - 50
-    elif idx == 2: # Avatar bên phải
-        box_x, box_y = x - box_w + 30, y - 50
-    elif idx == 3: # Avatar bên trái
+    if idx == n - 1: # Dealer
         box_x, box_y = x - box_w // 2, y - 70
-    else: # idx == 0, Avatar bên trái
+        is_right_side = False
+    elif idx == 0: # Player
         box_x, box_y = x - box_w // 2, y + 80
+        is_right_side = False
+    else: 
+        if x < WIDTH // 2: # Avatar bên trái
+            box_x, box_y = x - 30, y - 50
+            is_right_side = False
+        else: # Avatar bên phải
+            box_x, box_y = x - box_w + 30, y - 50
+            is_right_side = True
         
     # Vẽ nền
     pygame.draw.rect(screen, box_color, (box_x, box_y, box_w, box_h), border_radius=10)
     pygame.draw.rect(screen, (255, 215, 0) if game_state.current_turn == idx else (200, 200, 200), (box_x, box_y, box_w, box_h), 2, border_radius=10)
     
-    name = game_state.player_name if idx == 0 else f"Nhà Cái" if idx == 3 else f"Bot {idx}"
+    name = game_state.player_name if idx == 0 else f"Nhà Cái" if idx == n - 1 else f"Bot {idx}"
     gold_str = f"${game_state.gold[idx]}"
     
     # Vẽ Avatar và Text
     av = avatars.get(idx)
     av_scaled = pygame.transform.scale(av, (50, 50)) if av else None
     
-    if idx == 2: # Bot phải (chữ trái, ảnh phải)
+    if is_right_side: # Chữ trái, ảnh phải
         if av_scaled:
             av_rect = av_scaled.get_rect(center=(box_x + box_w - 30, box_y + 30))
             screen.blit(av_scaled, av_rect)
@@ -204,6 +223,8 @@ def draw_player_box(idx, x, y):
         ui.draw_text(screen, gold_str, small_font, (255, 215, 0), (box_x + 65, box_y + 30))
 
 def draw_player(idx):
+    positions = get_positions(settings.NUM_PLAYERS)
+    if idx not in positions: return
     x, y = positions[idx]
     
     # Vẽ Box
@@ -218,29 +239,32 @@ def draw_player(idx):
     spacing = 15 # Thu hẹp khoảng cách cho bài khít nhau
     total_w = card_w + (len(hand) - 1) * spacing
     
+    n = settings.NUM_PLAYERS
+    
     if idx == 0:
         start_x = x - total_w // 2
         start_y = y - 50
-    elif idx == 3:
+    elif idx == n - 1:
         start_x = x - total_w // 2
         start_y = y + 10
-    elif idx == 1:
-        start_x = x + 160
-        start_y = y - 50
     else:
-        start_x = x - 160 - total_w
-        start_y = y - 50
+        if x < WIDTH // 2: # Left side
+            start_x = x + 160
+            start_y = y - 50
+        else: # Right side
+            start_x = x - 160 - total_w
+            start_y = y - 50
         
     # Quyết định lật bài hay úp bài
     is_revealed = (idx == 0) or (game_state.phase in [game.PHASE_REVEAL, game.PHASE_GAME_OVER]) or (idx in game_state.instant_wins)
-    if idx < 3:
+    if idx < n - 1:
         is_revealed = is_revealed or game_state.checked_players[idx]
-    elif idx == 3:
+    elif idx == n - 1:
         is_revealed = is_revealed or any(game_state.checked_players)
         
     is_darkened = False
     if game_state.statuses[idx] != 'playing':
-        if idx == 3:
+        if idx == n - 1:
             if game_state.phase not in [game.PHASE_GAME_OVER, game.PHASE_REVEAL]:
                 is_darkened = True
         else:
@@ -282,39 +306,41 @@ def draw_animating_cards():
         elapsed = now - anim['start_time']
         t = min(1.0, elapsed / anim['duration'])
         
-        # Calculate target position
         idx = anim['player']
+        positions = get_positions(settings.NUM_PLAYERS)
+        if idx not in positions: continue
         x, y = positions[idx]
+        
         card_w = settings.CARD_SIZE[0]
-        spacing = 30
+        spacing = 15
         hand_len = len(game_state.hands[idx])
-        # This is the expected index of the animating card
         expected_total_w = card_w + hand_len * spacing
         
+        n = settings.NUM_PLAYERS
         if idx == 0:
             start_x = x - expected_total_w // 2
             start_y = y - 50
-        elif idx == 3:
+        elif idx == n - 1:
             start_x = x - expected_total_w // 2
             start_y = y + 10
-        elif idx == 1:
-            start_x = x + 160
-            start_y = y - 50
         else:
-            start_x = x - 160 - expected_total_w
-            start_y = y - 50
-            
+            if x < WIDTH // 2: # Left side
+                start_x = x + 160
+                start_y = y - 50
+            else:
+                start_x = x - 160 - expected_total_w
+                start_y = y - 50
+                
         target_x = start_x + hand_len * spacing
         target_y = start_y
         
         curr_x = deck_pos[0] + (target_x - deck_pos[0]) * t
         curr_y = deck_pos[1] + (target_y - deck_pos[1]) * t
         
-        # Draw card
         is_revealed = (idx == 0) or (game_state.phase in [game.PHASE_REVEAL, game.PHASE_GAME_OVER]) or (idx in game_state.instant_wins)
-        if idx < 3:
+        if idx < n - 1:
             is_revealed = is_revealed or game_state.checked_players[idx]
-        elif idx == 3:
+        elif idx == n - 1:
             is_revealed = is_revealed or any(game_state.checked_players)
             
         if is_revealed:
@@ -324,11 +350,12 @@ def draw_animating_cards():
 
 def draw_messages():
     now = pygame.time.get_ticks()
+    positions = get_positions(settings.NUM_PLAYERS)
     for msg in game_state.messages[:]:
         if now - msg["time"] > 3000: # Xóa sau 3 giây
             game_state.messages.remove(msg)
             continue
-        
+        if msg["player"] not in positions: continue
         x, y = positions[msg["player"]]
         # Tính toán Y bay lên
         offset = (now - msg["time"]) / 3000 * 50
@@ -354,7 +381,8 @@ while running:
     # Kích hoạt âm thanh thắng thua
     if prev_phase != game.PHASE_GAME_OVER and game_state.phase == game.PHASE_GAME_OVER:
         # Kiểm tra xem người chơi thắng hay thua
-        if rules.compare_hands(game_state.hands[0], game_state.hands[3]) == 1:
+        dealer_idx = settings.NUM_PLAYERS - 1
+        if rules.compare_hands(game_state.hands[0], game_state.hands[dealer_idx]) == 1:
             if win_sound: win_sound.play()
         else:
             if lose_sound: lose_sound.play()
@@ -394,11 +422,16 @@ while running:
                     if lose_sound: lose_sound.set_volume(vol)
                     if play_sound: play_sound.set_volume(vol)
                 
+                if mode_8_button.handle_click(event.pos):
+                    settings.NUM_PLAYERS = 8
+                    game_state.reset_game()
                 if mode_4_button.handle_click(event.pos):
                     settings.NUM_PLAYERS = 4
-                elif mode_2_button.handle_click(event.pos):
+                    game_state.reset_game()
+                if mode_2_button.handle_click(event.pos):
                     settings.NUM_PLAYERS = 2
-                elif bot_diff_button.handle_click(event.pos):
+                    game_state.reset_game()
+                if bot_diff_button.handle_click(event.pos):
                     settings.BOT_DIFFICULTY = "HARD" if settings.BOT_DIFFICULTY == "EASY" else "EASY"
                     
                 if input_rect.collidepoint(event.pos):
@@ -443,7 +476,7 @@ while running:
             if play_sound: play_sound.play() # Dùng âm thanh nhẹ nhàng thay cho deal_sound
     
     elif game_state.phase == game.PHASE_PLAYER_TURNS:
-        if game_state.current_turn in [1, 2] and not game_state.animating_cards:
+        if game_state.current_turn > 0 and game_state.current_turn < settings.NUM_PLAYERS - 1 and not game_state.animating_cards:
             now = pygame.time.get_ticks()
             if now - bot_timer > BOT_DELAY:
                 done = game_state.run_bot_turn(game_state.current_turn)
@@ -550,12 +583,15 @@ while running:
             cursor_blink_timer = pygame.time.get_ticks()
 
         # --- MODE & SETTINGS ---
+        mode_8_button.color = settings.GREEN if settings.NUM_PLAYERS == 8 else settings.GRAY
         mode_4_button.color = settings.GREEN if settings.NUM_PLAYERS == 4 else settings.GRAY
         mode_2_button.color = settings.GREEN if settings.NUM_PLAYERS == 2 else settings.GRAY
         
-        mode_4_button.rect.centerx = RIGHT_CENTER_X - 90
+        mode_8_button.rect.centerx = RIGHT_CENTER_X - 120
+        mode_8_button.rect.y = 310
+        mode_4_button.rect.centerx = RIGHT_CENTER_X
         mode_4_button.rect.y = 310
-        mode_2_button.rect.centerx = RIGHT_CENTER_X + 90
+        mode_2_button.rect.centerx = RIGHT_CENTER_X + 120
         mode_2_button.rect.y = 310
         
         if settings.BOT_DIFFICULTY == "HARD":
@@ -568,6 +604,7 @@ while running:
         bot_diff_button.rect.centerx = RIGHT_CENTER_X
         bot_diff_button.rect.y = 370
         
+        mode_8_button.draw(screen)
         mode_4_button.draw(screen)
         mode_2_button.draw(screen)
         bot_diff_button.draw(screen)
@@ -588,7 +625,7 @@ while running:
             draw_card_back(screen, deck_x - i*2, deck_y - i*2)
             
     # Vẽ người chơi
-    for i in range(4):
+    for i in range(settings.NUM_PLAYERS):
         draw_player(i)
         
     # Vẽ các lá bài đang bay
@@ -626,3 +663,9 @@ while running:
     clock.tick(settings.FPS)
 
 pygame.quit()
+
+if "--from-lobby" not in sys.argv:
+    import subprocess
+    main_py_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "main.py")
+    subprocess.Popen([sys.executable, main_py_path], cwd=os.path.dirname(main_py_path))
+sys.exit()
